@@ -1,0 +1,47 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${DB_PASS}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U SA -P \"$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  liquibase:
+    image: liquibase/liquibase:latest
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: "changelog-master.xml"
+      LIQUIBASE_COMMAND_URL: "jdbc:sqlserver://mssql:1433;databaseName=${DB_NAME};encrypt=false;trustServerCertificate=true"
+      LIQUIBASE_COMMAND_USERNAME: "${DB_USER}"
+      LIQUIBASE_COMMAND_PASSWORD: "${DB_PASS}"
+      LIQUIBASE_SEARCH_PATH: "/liquibase/changelog"
+    volumes:
+      - ./infra/liquibase/changelog:/liquibase/changelog:ro
+    command: ["--log-level=info","update"]
+
+  api:
+    build:
+      context: ./src
+      dockerfile: ./Server/Dockerfile
+    environment:
+      DB_CONNECTION: "Server=mssql,1433;Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASS};TrustServerCertificate=true;"
+    depends_on:
+      mssql:
+        condition: service_healthy
+      liquibase:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+
+volumes:
+  mssql_data: {}

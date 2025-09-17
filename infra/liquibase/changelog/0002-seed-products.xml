@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+    <changeSet id="0002-seed" author="template">
+        <insert tableName="Products">
+            <column name="Name" value="Contoso Keyboard"/>
+            <column name="Price" valueNumeric="49.99"/>
+            <column name="Stock" valueNumeric="100"/>
+        </insert>
+        <insert tableName="Products">
+            <column name="Name" value="Fabrikam Mouse"/>
+            <column name="Price" valueNumeric="29.99"/>
+            <column name="Stock" valueNumeric="250"/>
+        </insert>
+        <insert tableName="Products">
+            <column name="Name" value="Northwind Monitor"/>
+            <column name="Price" valueNumeric="199.00"/>
+            <column name="Stock" valueNumeric="50"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

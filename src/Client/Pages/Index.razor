@@ -1,0 +1,25 @@
+@page "/"
+@using System.Net.Http.Json
+@code {
+    class Product { public int Id {get;set;} public string Name {get;set;} = string.Empty; public decimal Price {get;set;} public int Stock {get;set;} }
+    Product[]? items;
+    protected override async Task OnInitializedAsync()
+    {
+        var http = new HttpClient { BaseAddress = new Uri("http://localhost:8080/") };
+        items = await http.GetFromJsonAsync<Product[]>("api/products");
+    }
+}
+<h2>Products</h2>
+@if (items is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <ul>
+        @foreach (var p in items)
+        {
+            <li>@p.Id — @p.Name ($@p.Price) stock:@p.Stock</li>
+        }
+    </ul>
+}
